@@ -47,7 +47,7 @@ $s.Save()
 Write-Host "Desktop icon created." -ForegroundColor Green
 
 # 4. Background collection every 2 hours
-$ans = Read-Host "Collect new invoices automatically every 2 hours? (Y/n)"
+if ($AutoCollect) { $ans = "y" } elseif ($NoAutoCollect) { $ans = "n" } else { $ans = Read-Host "Collect new invoices automatically every 2 hours? (Y/n)" }
 if ($ans -ne "n") {
     $action = New-ScheduledTaskAction -Execute $pyw -Argument "`"$here\launcher.py`" --collect" -WorkingDirectory $here
     $trigger = New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(10) -RepetitionInterval (New-TimeSpan -Hours 2)
