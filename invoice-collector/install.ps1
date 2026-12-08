@@ -4,6 +4,8 @@
 # - a Desktop icon "איסוף חשבוניות"
 # - a scheduled task that collects every 2 hours in the background
 
+param([switch]$AutoCollect, [switch]$NoAutoCollect)
+
 $ErrorActionPreference = "Stop"
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $here
