@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>איסוף חשבוניות</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <h1>איסוף חשבוניות</h1>
+  <select id="month" aria-label="חודש"></select>
+  <div class="spacer"></div>
+  <button id="btn-collect" class="primary">אסוף עכשיו</button>
+  <button id="btn-export">ייצוא לרואה חשבון</button>
+  <button id="btn-folder" class="ghost">פתח תיקייה</button>
+  <button id="btn-settings" class="ghost" aria-label="הגדרות">הגדרות</button>
+</header>
+
+<div id="setup" class="banner" hidden></div>
+
+<div id="progress" class="progress" hidden>
+  <div class="bar"><div id="progress-fill"></div></div>
+  <span id="progress-text"></span>
+</div>
+
+<section class="summary">
+  <button class="chip business" data-filter="business"><b id="n-business">0</b> עסקי <small id="sum-business"></small></button>
+  <button class="chip review" data-filter="review"><b id="n-review">0</b> לבדיקה</button>
+  <button class="chip private" data-filter="private"><b id="n-private">0</b> פרטי</button>
+  <button class="chip missing" data-filter="missing"><b id="n-missing">0</b> חסרים</button>
+  <button class="chip all active" data-filter="all">הכל</button>
+  <div class="spacer"></div>
+  <button id="btn-quick" class="primary small" hidden>מעבר מהיר על הצהובים</button>
+</section>
+
+<main>
+  <div id="grid" class="grid"></div>
+  <div id="missing-view" hidden></div>
+  <p id="empty" class="empty" hidden></p>
+</main>
+
+<!-- Document viewer -->
+<div id="viewer" class="modal" hidden>
+  <div class="viewer">
+    <div class="doc-pane" id="v-pages"></div>
+    <aside class="info-pane">
+      <div class="v-head">
+        <span id="v-pos" class="muted"></span>
+        <button class="ghost small" data-close>סגור (Esc)</button>
+      </div>
+      <h2 id="v-vendor"></h2>
+      <div id="v-badge" class="badge"></div>
+      <dl id="v-details"></dl>
+      <ul id="v-warnings" class="warnings"></ul>
+      <div class="decide">
+        <button class="business" data-cls="business">עסקי <kbd>B</kbd></button>
+        <button class="private" data-cls="private">פרטי <kbd>P</kbd></button>
+        <button class="neutral" data-cls="not_invoice">לא חשבונית <kbd>X</kbd></button>
+      </div>
+      <label class="remember"><input type="checkbox" id="v-remember"> זכור את ההחלטה לכל המסמכים מהספק הזה</label>
+      <div class="nav">
+        <button class="ghost" id="v-prev">→ הקודם</button>
+        <button class="ghost" id="v-next">הבא ←</button>
+      </div>
+      <details class="edit">
+        <summary>תיקון פרטים</summary>
+        <label>ספק <input id="e-vendor"></label>
+        <label>תאריך <input id="e-date" type="date"></label>
+        <label>מספר <input id="e-number"></label>
+        <label>סכום <input id="e-total" type="number" step="0.01"></label>
+        <label>מע"מ <input id="e-vat" type="number" step="0.01"></label>
+        <button id="e-save" class="small">שמור</button>
+      </details>
+      <p class="muted small" id="v-source"></p>
+      <a id="v-open" class="small" target="_blank" rel="noopener">פתח את הקובץ המקורי</a>
+    </aside>
+  </div>
+</div>
+
+<!-- Export -->
+<div id="export" class="modal" hidden>
+  <div class="dialog">
+    <div class="v-head"><h2>ייצוא חודש <span id="x-month"></span></h2><button class="ghost small" data-close>סגור</button></div>
+    <div id="x-summary"></div>
+    <div id="x-review-warn" class="banner warn" hidden></div>
+    <div class="row">
+      <button id="x-open" class="ghost">פתח את תיקיית הייצוא</button>
+    </div>
+    <h3>שליחה לרואה החשבון</h3>
+    <label>אל <input id="x-to" type="email" dir="ltr"></label>
+    <label>נושא <input id="x-subject"></label>
+    <label>הודעה <textarea id="x-body" rows="7"></textarea></label>
+    <p class="muted small">יצורף: <span id="x-zip"></span></p>
+    <div class="row">
+      <button id="x-send" class="primary">שלח</button>
+      <span id="x-result"></span>
+    </div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div id="settings" class="modal" hidden>
+  <div class="dialog">
+    <div class="v-head"><h2>הגדרות</h2><button class="ghost small" data-close>סגור</button></div>
+
+    <h3>ג'ימייל</h3>
+    <p id="s-gmail-state" class="muted"></p>
+    <div class="row">
+      <label class="file">העלה credentials.json <input type="file" id="s-cred" accept=".json"></label>
+      <button id="s-connect">התחבר לג'ימייל</button>
+    </div>
+
+    <h3>החברה</h3>
+    <label>שמות החברה (מופרדים בפסיק) <input id="s-names"></label>
+    <label>ח.פ. (מתמלא אוטומטית) <input id="s-ids" dir="ltr"></label>
+
+    <h3>רואה חשבון</h3>
+    <div class="row">
+      <label class="grow">מייל <input id="s-acc" type="email" dir="ltr"></label>
+      <button id="s-acc-find" class="small">חפש את אלירן במייל</button>
+    </div>
+    <div id="s-acc-list"></div>
+
+    <h3>Claude</h3>
+    <label>מפתח API <input id="s-key" type="password" dir="ltr" placeholder="sk-ant-..."></label>
+
+    <h3>חשבונית ירוקה</h3>
+    <div class="row">
+      <label class="grow">API ID <input id="s-gi-id" dir="ltr"></label>
+      <label class="grow">Secret <input id="s-gi-secret" type="password" dir="ltr"></label>
+      <button id="s-gi-test" class="small">בדוק חיבור</button>
+    </div>
+    <p id="s-gi-result" class="muted small"></p>
+
+    <h3>איסוף</h3>
+    <label>כמה חודשים אחורה <input id="s-months" type="number" min="1" max="24"></label>
+
+    <div class="row"><button id="s-save" class="primary">שמור</button><span id="s-result"></span></div>
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
